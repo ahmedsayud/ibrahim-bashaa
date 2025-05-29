@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ProductService } from '@/services/productService';
 import { CategoryService } from '@/services/categoryService';
-import { Category, STATUSES } from '@/types/restaurant';
+import { Category, STATUSES, Product } from '@/types/restaurant';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,17 +14,23 @@ import { useToast } from '@/hooks/use-toast';
 import { Plus, Save } from 'lucide-react';
 import CategoryManager from '@/components/CategoryManager';
 
-const AddProduct = () => {
+interface AddProductProps {
+  editProduct?: Product;
+  onProductSaved?: () => void;
+}
+
+const AddProduct = ({ editProduct, onProductSaved }: AddProductProps) => {
   const navigate = useNavigate();
   const { toast } = useToast();
   
   const [categories, setCategories] = useState<Category[]>([]);
   const [formData, setFormData] = useState({
-    name: '',
-    price: '',
-    description: '',
-    category: '',
-    status: '' as any
+    name: editProduct?.name || '',
+    price: editProduct?.price?.toString() || '',
+    description: editProduct?.description || '',
+    category: editProduct?.category || '',
+    status: editProduct?.status || '' as any,
+    image: editProduct?.image || ''
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -98,27 +104,48 @@ const AddProduct = () => {
     setIsSubmitting(true);
 
     try {
-      const newProduct = ProductService.addProduct({
+      const productData = {
         name: formData.name.trim(),
         price: parseFloat(formData.price),
         description: formData.description.trim(),
         category: formData.category,
-        status: formData.status
-      });
+        status: formData.status,
+        image: formData.image.trim() || undefined
+      };
 
-      toast({
-        title: "تم بنجاح!",
-        description: `تم إضافة "${newProduct.name}" إلى المنيو`,
-      });
+      if (editProduct) {
+        // تحديث المنتج
+        ProductService.updateProduct(editProduct.id, productData);
+        toast({
+          title: "تم بنجاح!",
+          description: `تم تحديث "${productData.name}" بنجاح`,
+        });
+      } else {
+        // إضافة منتج جديد
+        const newProduct = ProductService.addProduct(productData);
+        toast({
+          title: "تم بنجاح!",
+          description: `تم إضافة "${newProduct.name}" إلى المنيو`,
+        });
+      }
 
-      // Reset form
-      setFormData({
-        name: '',
-        price: '',
-        description: '',
-        category: '',
-        status: ''
-      });
+      // Reset form if adding new product
+      if (!editProduct) {
+        setFormData({
+          name: '',
+          price: '',
+          description: '',
+          category: '',
+          status: '',
+          image: ''
+        });
+      }
+
+      // Call callback if provided (for modal use)
+      if (onProductSaved) {
+        onProductSaved();
+        return;
+      }
 
       // Navigate to menu after a short delay
       setTimeout(() => {
@@ -128,7 +155,7 @@ const AddProduct = () => {
     } catch (error) {
       toast({
         title: "خطأ",
-        description: "حدث خطأ أثناء إضافة المنتج. يرجى المحاولة مرة أخرى.",
+        description: "حدث خطأ أثناء حفظ المنتج. يرجى المحاولة مرة أخرى.",
         variant: "destructive"
       });
     } finally {
@@ -141,25 +168,31 @@ const AddProduct = () => {
       {/* Header */}
       <div className="restaurant-gradient text-white py-12">
         <div className="container mx-auto px-4 text-center">
-          <h1 className="font-arabic text-4xl font-bold mb-2">إضافة منتج جديد</h1>
-          <p className="text-lg opacity-90">أضف منتجاً جديداً إلى منيو المطعم</p>
+          <h1 className="font-arabic text-4xl font-bold mb-2">
+            {editProduct ? 'تعديل المنتج' : 'إضافة منتج جديد'}
+          </h1>
+          <p className="text-lg opacity-90">
+            {editProduct ? 'تعديل بيانات المنتج' : 'أضف منتجاً جديداً إلى منيو المطعم'}
+          </p>
         </div>
       </div>
 
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-2xl mx-auto space-y-6">
-          {/* إدارة التصنيفات */}
-          <CategoryManager categories={categories} onCategoriesChange={loadCategories} />
+          {/* إدارة التصنيفات - only show when not editing */}
+          {!editProduct && (
+            <CategoryManager categories={categories} onCategoriesChange={loadCategories} />
+          )}
 
-          {/* نموذج إضافة المنتج */}
+          {/* نموذج إضافة/تعديل المنتج */}
           <Card className="shadow-xl border-restaurant-gold/20">
             <CardHeader className="text-center">
               <CardTitle className="text-2xl font-bold text-restaurant-brown font-arabic flex items-center justify-center gap-2">
                 <Plus className="w-6 h-6" />
-                بيانات المنتج الجديد
+                {editProduct ? 'تعديل بيانات المنتج' : 'بيانات المنتج الجديد'}
               </CardTitle>
               <CardDescription className="text-lg">
-                يرجى ملء جميع الحقول المطلوبة لإضافة المنتج
+                يرجى ملء جميع الحقول المطلوبة
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -196,6 +229,33 @@ const AddProduct = () => {
                     className="text-lg h-12"
                     required
                   />
+                </div>
+
+                {/* Image URL */}
+                <div className="space-y-2">
+                  <Label htmlFor="image" className="text-lg font-semibold text-restaurant-brown">
+                    رابط الصورة (اختياري)
+                  </Label>
+                  <Input
+                    id="image"
+                    type="url"
+                    placeholder="https://example.com/image.jpg"
+                    value={formData.image}
+                    onChange={(e) => handleInputChange('image', e.target.value)}
+                    className="text-lg h-12"
+                  />
+                  {formData.image && (
+                    <div className="mt-2">
+                      <img
+                        src={formData.image}
+                        alt="معاينة الصورة"
+                        className="w-32 h-32 object-cover rounded-lg border"
+                        onError={(e) => {
+                          e.currentTarget.src = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300';
+                        }}
+                      />
+                    </div>
+                  )}
                 </div>
 
                 {/* Description */}
@@ -268,12 +328,12 @@ const AddProduct = () => {
                   {isSubmitting ? (
                     <div className="flex items-center gap-2">
                       <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                      جاري الإضافة...
+                      {editProduct ? 'جاري التحديث...' : 'جاري الإضافة...'}
                     </div>
                   ) : (
                     <div className="flex items-center gap-2">
                       <Save className="w-5 h-5" />
-                      إضافة المنتج
+                      {editProduct ? 'تحديث المنتج' : 'إضافة المنتج'}
                     </div>
                   )}
                 </Button>

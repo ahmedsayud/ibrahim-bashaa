@@ -6,6 +6,7 @@ export interface Product {
   description: string;
   category: string;
   status: 'ساخن' | 'بارد' | 'أكل';
+  image?: string;
   createdAt: Date;
 }
 

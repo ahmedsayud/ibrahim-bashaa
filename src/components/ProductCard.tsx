@@ -2,13 +2,17 @@
 import { Product } from '@/types/restaurant';
 import { ProductService } from '@/services/productService';
 import { Badge } from '@/components/ui/badge';
-import { Thermometer, Snowflake, Utensils } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Thermometer, Snowflake, Utensils, Edit, Trash2 } from 'lucide-react';
 
 interface ProductCardProps {
   product: Product;
+  showActions?: boolean;
+  onEdit?: (product: Product) => void;
+  onDelete?: (productId: string) => void;
 }
 
-const ProductCard = ({ product }: ProductCardProps) => {
+const ProductCard = ({ product, showActions = false, onEdit, onDelete }: ProductCardProps) => {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'ساخن':
@@ -37,6 +41,17 @@ const ProductCard = ({ product }: ProductCardProps) => {
 
   return (
     <div className="restaurant-card p-6 animate-fade-in">
+      {/* Product Image */}
+      {product.image && (
+        <div className="mb-4">
+          <img
+            src={product.image}
+            alt={product.name}
+            className="w-full h-48 object-cover rounded-lg"
+          />
+        </div>
+      )}
+
       <div className="flex justify-between items-start mb-4">
         <h3 className="font-bold text-xl text-restaurant-brown font-arabic">
           {product.name}
@@ -62,6 +77,27 @@ const ProductCard = ({ product }: ProductCardProps) => {
             {ProductService.getCategoryName(product.category)}
           </span>
         </div>
+
+        {showActions && (
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => onEdit?.(product)}
+              className="text-blue-600 border-blue-600 hover:bg-blue-50"
+            >
+              <Edit className="w-4 h-4" />
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => onDelete?.(product.id)}
+              className="text-red-600 border-red-600 hover:bg-red-50"
+            >
+              <Trash2 className="w-4 h-4" />
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -13,6 +13,7 @@ const sampleProducts: Product[] = [
     description: 'برجر لحم طازج مع الخضار والجبن والصوص الخاص',
     category: 'main-dishes',
     status: 'أكل',
+    image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400',
     createdAt: new Date()
   },
   {
@@ -22,6 +23,7 @@ const sampleProducts: Product[] = [
     description: 'دجاج مشوي بالأعشاب والتوابل مع الأرز الأبيض',
     category: 'main-dishes',
     status: 'ساخن',
+    image: 'https://images.unsplash.com/photo-1594221708779-94832f4320d1?w=400',
     createdAt: new Date()
   },
   {
@@ -31,6 +33,7 @@ const sampleProducts: Product[] = [
     description: 'عصير برتقال طبيعي 100% بدون إضافات',
     category: 'beverages',
     status: 'بارد',
+    image: 'https://images.unsplash.com/photo-1613478223719-2ab802602423?w=400',
     createdAt: new Date()
   },
   {
@@ -40,6 +43,7 @@ const sampleProducts: Product[] = [
     description: 'حمص كريمي مع الطحينة وزيت الزيتون',
     category: 'appetizers',
     status: 'بارد',
+    image: 'https://images.unsplash.com/photo-1571197119282-7c4759f8c140?w=400',
     createdAt: new Date()
   },
   {
@@ -49,6 +53,7 @@ const sampleProducts: Product[] = [
     description: 'كنافة طازجة بالجبن والقطر',
     category: 'desserts',
     status: 'ساخن',
+    image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=400',
     createdAt: new Date()
   },
   {
@@ -58,6 +63,7 @@ const sampleProducts: Product[] = [
     description: 'سلطة خضار مشكلة مع الخبز المحمص والسماق',
     category: 'salads',
     status: 'بارد',
+    image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400',
     createdAt: new Date()
   }
 ];
@@ -92,6 +98,24 @@ export class ProductService {
     products.push(newProduct);
     this.saveProducts(products);
     return newProduct;
+  }
+
+  static updateProduct(id: string, productData: Omit<Product, 'id' | 'createdAt'>): Product {
+    const products = this.getProducts();
+    const index = products.findIndex(p => p.id === id);
+    
+    if (index === -1) {
+      throw new Error('Product not found');
+    }
+
+    const updatedProduct: Product = {
+      ...products[index],
+      ...productData
+    };
+
+    products[index] = updatedProduct;
+    this.saveProducts(products);
+    return updatedProduct;
   }
 
   static getProductsByCategory(categoryId: string): Product[] {
