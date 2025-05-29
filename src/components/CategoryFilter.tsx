@@ -1,5 +1,5 @@
 
-import { CATEGORIES } from '@/types/restaurant';
+import { CategoryService } from '@/services/categoryService';
 import { Button } from '@/components/ui/button';
 
 interface CategoryFilterProps {
@@ -8,6 +8,8 @@ interface CategoryFilterProps {
 }
 
 const CategoryFilter = ({ selectedCategory, onCategoryChange }: CategoryFilterProps) => {
+  const categories = CategoryService.getCategories();
+
   return (
     <div className="mb-8">
       <div className="flex flex-wrap gap-3 justify-center">
@@ -19,7 +21,7 @@ const CategoryFilter = ({ selectedCategory, onCategoryChange }: CategoryFilterPr
           عرض الكل
         </Button>
         
-        {CATEGORIES.map((category) => (
+        {categories.map((category) => (
           <Button
             key={category.id}
             onClick={() => onCategoryChange(category.id)}

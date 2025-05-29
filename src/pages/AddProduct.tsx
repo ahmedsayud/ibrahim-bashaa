@@ -1,8 +1,9 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ProductService } from '@/services/productService';
-import { CATEGORIES, STATUSES } from '@/types/restaurant';
+import { CategoryService } from '@/services/categoryService';
+import { Category, STATUSES } from '@/types/restaurant';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -11,11 +12,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { Plus, Save } from 'lucide-react';
+import CategoryManager from '@/components/CategoryManager';
 
 const AddProduct = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   
+  const [categories, setCategories] = useState<Category[]>([]);
   const [formData, setFormData] = useState({
     name: '',
     price: '',
@@ -25,6 +28,16 @@ const AddProduct = () => {
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // تحميل التصنيفات
+  const loadCategories = () => {
+    const allCategories = CategoryService.getCategories();
+    setCategories(allCategories);
+  };
+
+  useEffect(() => {
+    loadCategories();
+  }, []);
 
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({
@@ -134,7 +147,11 @@ const AddProduct = () => {
       </div>
 
       <div className="container mx-auto px-4 py-8">
-        <div className="max-w-2xl mx-auto">
+        <div className="max-w-2xl mx-auto space-y-6">
+          {/* إدارة التصنيفات */}
+          <CategoryManager categories={categories} onCategoriesChange={loadCategories} />
+
+          {/* نموذج إضافة المنتج */}
           <Card className="shadow-xl border-restaurant-gold/20">
             <CardHeader className="text-center">
               <CardTitle className="text-2xl font-bold text-restaurant-brown font-arabic flex items-center justify-center gap-2">
@@ -210,7 +227,7 @@ const AddProduct = () => {
                       <SelectValue placeholder="اختر التصنيف" />
                     </SelectTrigger>
                     <SelectContent className="bg-white z-50">
-                      {CATEGORIES.map((category) => (
+                      {categories.map((category) => (
                         <SelectItem key={category.id} value={category.id}>
                           {category.name}
                         </SelectItem>

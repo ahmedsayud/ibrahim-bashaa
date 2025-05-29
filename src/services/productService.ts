@@ -1,5 +1,6 @@
 
-import { Product, CATEGORIES } from '@/types/restaurant';
+import { Product } from '@/types/restaurant';
+import { CategoryService } from '@/services/categoryService';
 
 const STORAGE_KEY = 'restaurant_products';
 
@@ -98,8 +99,7 @@ export class ProductService {
   }
 
   static getCategoryName(categoryId: string): string {
-    const category = CATEGORIES.find(cat => cat.id === categoryId);
-    return category?.name || categoryId;
+    return CategoryService.getCategoryName(categoryId);
   }
 
   static deleteProduct(productId: string): void {
