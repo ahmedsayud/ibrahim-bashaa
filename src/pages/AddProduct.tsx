@@ -11,7 +11,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, Save } from 'lucide-react';
+import { Plus, Save, Upload, Image, X } from 'lucide-react';
 import CategoryManager from '@/components/CategoryManager';
 
 interface AddProductProps {
@@ -34,6 +34,9 @@ const AddProduct = ({ editProduct, onProductSaved }: AddProductProps) => {
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [imageSource, setImageSource] = useState<'url' | 'upload'>('url');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string>(editProduct?.image || '');
 
   // تحميل التصنيفات
   const loadCategories = () => {
@@ -50,6 +53,32 @@ const AddProduct = ({ editProduct, onProductSaved }: AddProductProps) => {
       ...prev,
       [field]: value
     }));
+  };
+
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setSelectedFile(file);
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const result = e.target?.result as string;
+        setPreviewUrl(result);
+        setFormData(prev => ({ ...prev, image: result }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleImageUrlChange = (url: string) => {
+    setFormData(prev => ({ ...prev, image: url }));
+    setPreviewUrl(url);
+    setSelectedFile(null);
+  };
+
+  const removeImage = () => {
+    setFormData(prev => ({ ...prev, image: '' }));
+    setPreviewUrl('');
+    setSelectedFile(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -139,6 +168,8 @@ const AddProduct = ({ editProduct, onProductSaved }: AddProductProps) => {
           status: '',
           image: ''
         });
+        setPreviewUrl('');
+        setSelectedFile(null);
       }
 
       // Call callback if provided (for modal use)
@@ -231,29 +262,79 @@ const AddProduct = ({ editProduct, onProductSaved }: AddProductProps) => {
                   />
                 </div>
 
-                {/* Image URL */}
-                <div className="space-y-2">
-                  <Label htmlFor="image" className="text-lg font-semibold text-restaurant-brown">
-                    رابط الصورة (اختياري)
+                {/* Image Section */}
+                <div className="space-y-4">
+                  <Label className="text-lg font-semibold text-restaurant-brown">
+                    صورة المنتج
                   </Label>
-                  <Input
-                    id="image"
-                    type="url"
-                    placeholder="https://example.com/image.jpg"
-                    value={formData.image}
-                    onChange={(e) => handleInputChange('image', e.target.value)}
-                    className="text-lg h-12"
-                  />
-                  {formData.image && (
-                    <div className="mt-2">
+                  
+                  {/* Image Source Selection */}
+                  <div className="flex gap-4">
+                    <Button
+                      type="button"
+                      variant={imageSource === 'url' ? 'default' : 'outline'}
+                      onClick={() => setImageSource('url')}
+                      className="flex items-center gap-2"
+                    >
+                      <Image className="w-4 h-4" />
+                      رابط الصورة
+                    </Button>
+                    <Button
+                      type="button"
+                      variant={imageSource === 'upload' ? 'default' : 'outline'}
+                      onClick={() => setImageSource('upload')}
+                      className="flex items-center gap-2"
+                    >
+                      <Upload className="w-4 h-4" />
+                      رفع من الجهاز
+                    </Button>
+                  </div>
+
+                  {/* Image URL Input */}
+                  {imageSource === 'url' && (
+                    <div className="space-y-2">
+                      <Input
+                        type="url"
+                        placeholder="https://example.com/image.jpg"
+                        value={formData.image}
+                        onChange={(e) => handleImageUrlChange(e.target.value)}
+                        className="text-lg h-12"
+                      />
+                    </div>
+                  )}
+
+                  {/* File Upload */}
+                  {imageSource === 'upload' && (
+                    <div className="space-y-2">
+                      <Input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleFileSelect}
+                        className="text-lg h-12"
+                      />
+                    </div>
+                  )}
+
+                  {/* Image Preview */}
+                  {previewUrl && (
+                    <div className="relative inline-block">
                       <img
-                        src={formData.image}
+                        src={previewUrl}
                         alt="معاينة الصورة"
-                        className="w-32 h-32 object-cover rounded-lg border"
+                        className="w-48 h-48 object-cover rounded-lg border shadow-md"
                         onError={(e) => {
                           e.currentTarget.src = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300';
                         }}
                       />
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="sm"
+                        onClick={removeImage}
+                        className="absolute -top-2 -right-2 w-8 h-8 rounded-full p-0"
+                      >
+                        <X className="w-4 h-4" />
+                      </Button>
                     </div>
                   )}
                 </div>
