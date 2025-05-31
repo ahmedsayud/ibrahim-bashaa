@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { ProductService } from '@/services/productService';
 import { Product } from '@/types/restaurant';
@@ -24,10 +23,19 @@ const ManageProducts = () => {
 
   const ADMIN_PASSWORD = 'ibrahimbashaa2024'; // كلمة المرور الثابتة
 
+  const loadProducts = () => {
+    console.log('Loading products...');
+    const allProducts = ProductService.getProducts();
+    console.log('Loaded products:', allProducts);
+    setProducts(allProducts);
+  };
+
   const handlePasswordSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (password === ADMIN_PASSWORD) {
       setIsAuthenticated(true);
+      // تحميل المنتجات فور تسجيل الدخول بنجاح
+      loadProducts();
       toast({
         title: "تم تسجيل الدخول بنجاح",
         description: "مرحباً بك في لوحة إدارة المنتجات",
@@ -76,21 +84,21 @@ const ManageProducts = () => {
     );
   }
 
-  const loadProducts = () => {
-    const allProducts = ProductService.getProducts();
-    setProducts(allProducts);
-  };
+  // تحميل المنتجات عند تحميل الصفحة أو عند تغيير حالة التصفية
+  useEffect(() => {
+    if (isAuthenticated) {
+      loadProducts();
+    }
+  }, [isAuthenticated]);
 
   useEffect(() => {
-    loadProducts();
-  }, []);
-
-  useEffect(() => {
+    console.log('Filtering products. Total products:', products.length);
     let filtered = products;
 
     // Filter by category
     if (selectedCategory) {
       filtered = filtered.filter(product => product.category === selectedCategory);
+      console.log('Filtered by category:', selectedCategory, 'Result:', filtered.length);
     }
 
     // Filter by search term
@@ -99,9 +107,11 @@ const ManageProducts = () => {
         product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         product.description.toLowerCase().includes(searchTerm.toLowerCase())
       );
+      console.log('Filtered by search term:', searchTerm, 'Result:', filtered.length);
     }
 
     setFilteredProducts(filtered);
+    console.log('Final filtered products:', filtered);
   }, [products, selectedCategory, searchTerm]);
 
   const handleEditProduct = (product: Product) => {
