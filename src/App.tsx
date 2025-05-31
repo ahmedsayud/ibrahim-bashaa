@@ -6,7 +6,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Navigation from "./components/Navigation";
 import Menu from "./pages/Menu";
-import AddProduct from "./pages/AddProduct";
 import ManageProducts from "./pages/ManageProducts";
 import NotFound from "./pages/NotFound";
 
@@ -22,7 +21,6 @@ const App = () => (
           <Navigation />
           <Routes>
             <Route path="/" element={<Menu />} />
-            <Route path="/add-product" element={<AddProduct />} />
             <Route path="/manage-products" element={<ManageProducts />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

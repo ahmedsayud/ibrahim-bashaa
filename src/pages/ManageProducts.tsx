@@ -5,7 +5,7 @@ import { Product } from '@/types/restaurant';
 import ProductCard from '@/components/ProductCard';
 import CategoryFilter from '@/components/CategoryFilter';
 import AddProduct from '@/pages/AddProduct';
-import { Search, Plus } from 'lucide-react';
+import { Search, Plus, Lock } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -18,7 +18,63 @@ const ManageProducts = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [showAddDialog, setShowAddDialog] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [password, setPassword] = useState('');
   const { toast } = useToast();
+
+  const ADMIN_PASSWORD = 'ibrahimbashaa2024'; // كلمة المرور الثابتة
+
+  const handlePasswordSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (password === ADMIN_PASSWORD) {
+      setIsAuthenticated(true);
+      toast({
+        title: "تم تسجيل الدخول بنجاح",
+        description: "مرحباً بك في لوحة إدارة المنتجات",
+      });
+    } else {
+      toast({
+        title: "كلمة مرور خاطئة",
+        description: "يرجى إدخال كلمة المرور الصحيحة",
+        variant: "destructive"
+      });
+    }
+  };
+
+  // إذا لم يتم تسجيل الدخول، عرض شاشة كلمة المرور
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-restaurant-cream/30 flex items-center justify-center">
+        <div className="bg-white p-8 rounded-lg shadow-lg max-w-md w-full mx-4">
+          <div className="text-center mb-6">
+            <Lock className="w-16 h-16 mx-auto text-restaurant-brown mb-4" />
+            <h1 className="text-2xl font-bold text-restaurant-brown mb-2">
+              إدارة المنتجات
+            </h1>
+            <p className="text-gray-600">
+              يرجى إدخال كلمة المرور للوصول إلى لوحة الإدارة
+            </p>
+          </div>
+          
+          <form onSubmit={handlePasswordSubmit} className="space-y-4">
+            <div>
+              <Input
+                type="password"
+                placeholder="كلمة المرور"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="text-center"
+                required
+              />
+            </div>
+            <Button type="submit" className="w-full restaurant-gradient text-white">
+              دخول
+            </Button>
+          </form>
+        </div>
+      </div>
+    );
+  }
 
   const loadProducts = () => {
     const allProducts = ProductService.getProducts();
@@ -77,12 +133,30 @@ const ManageProducts = () => {
     setShowAddDialog(false);
   };
 
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+    setPassword('');
+    toast({
+      title: "تم تسجيل الخروج",
+      description: "تم تسجيل خروجك بنجاح",
+    });
+  };
+
   return (
     <div className="min-h-screen bg-restaurant-cream/30">
       {/* Hero Section */}
       <div className="restaurant-gradient text-white py-16">
         <div className="container mx-auto px-4 text-center">
-          <h1 className="font-arabic text-5xl font-bold mb-4">إدارة منتجات ibrahimbashaa</h1>
+          <div className="flex justify-between items-center mb-4">
+            <h1 className="font-arabic text-5xl font-bold">إدارة منتجات ibrahimbashaa</h1>
+            <Button
+              onClick={handleLogout}
+              variant="outline"
+              className="text-white border-white hover:bg-white hover:text-restaurant-brown"
+            >
+              تسجيل الخروج
+            </Button>
+          </div>
           <p className="text-xl opacity-90">
             تحكم في منتجات المطعم - إضافة وتعديل وحذف
           </p>

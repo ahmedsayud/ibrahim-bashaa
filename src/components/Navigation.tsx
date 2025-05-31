@@ -1,6 +1,6 @@
 
 import { Link, useLocation } from 'react-router-dom';
-import { ChefHat, Menu as MenuIcon, Plus, Settings } from 'lucide-react';
+import { ChefHat, Menu as MenuIcon, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const Navigation = () => {
@@ -37,16 +37,6 @@ const Navigation = () => {
               >
                 <Settings className="w-4 h-4 ml-2" />
                 إدارة المنتجات
-              </Button>
-            </Link>
-
-            <Link to="/add-product">
-              <Button
-                variant={isActive('/add-product') ? 'secondary' : 'ghost'}
-                className="text-white hover:bg-white/20"
-              >
-                <Plus className="w-4 h-4 ml-2" />
-                إضافة منتج
               </Button>
             </Link>
           </div>
