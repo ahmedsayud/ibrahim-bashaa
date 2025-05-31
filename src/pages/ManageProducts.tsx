@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { ProductService } from '@/services/productService';
 import { Product } from '@/types/restaurant';
@@ -28,6 +29,7 @@ const ManageProducts = () => {
     const allProducts = ProductService.getProducts();
     console.log('Loaded products:', allProducts);
     setProducts(allProducts);
+    setFilteredProducts(allProducts);
   };
 
   const handlePasswordSubmit = (e: React.FormEvent) => {
@@ -35,7 +37,9 @@ const ManageProducts = () => {
     if (password === ADMIN_PASSWORD) {
       setIsAuthenticated(true);
       // تحميل المنتجات فور تسجيل الدخول بنجاح
-      loadProducts();
+      setTimeout(() => {
+        loadProducts();
+      }, 100);
       toast({
         title: "تم تسجيل الدخول بنجاح",
         description: "مرحباً بك في لوحة إدارة المنتجات",
@@ -86,7 +90,7 @@ const ManageProducts = () => {
 
   // تحميل المنتجات عند تحميل الصفحة أو عند تغيير حالة التصفية
   useEffect(() => {
-    if (isAuthenticated) {
+    if (isAuthenticated && products.length === 0) {
       loadProducts();
     }
   }, [isAuthenticated]);
@@ -146,6 +150,8 @@ const ManageProducts = () => {
   const handleLogout = () => {
     setIsAuthenticated(false);
     setPassword('');
+    setProducts([]);
+    setFilteredProducts([]);
     toast({
       title: "تم تسجيل الخروج",
       description: "تم تسجيل خروجك بنجاح",
