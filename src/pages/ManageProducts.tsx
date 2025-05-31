@@ -24,70 +24,6 @@ const ManageProducts = () => {
 
   const ADMIN_PASSWORD = 'ibrahimbashaa2024'; // كلمة المرور الثابتة
 
-  const loadProducts = () => {
-    console.log('Loading products...');
-    const allProducts = ProductService.getProducts();
-    console.log('Loaded products:', allProducts);
-    setProducts(allProducts);
-    setFilteredProducts(allProducts);
-  };
-
-  const handlePasswordSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (password === ADMIN_PASSWORD) {
-      setIsAuthenticated(true);
-      // تحميل المنتجات فور تسجيل الدخول بنجاح
-      setTimeout(() => {
-        loadProducts();
-      }, 100);
-      toast({
-        title: "تم تسجيل الدخول بنجاح",
-        description: "مرحباً بك في لوحة إدارة المنتجات",
-      });
-    } else {
-      toast({
-        title: "كلمة مرور خاطئة",
-        description: "يرجى إدخال كلمة المرور الصحيحة",
-        variant: "destructive"
-      });
-    }
-  };
-
-  // إذا لم يتم تسجيل الدخول، عرض شاشة كلمة المرور
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-restaurant-cream/30 flex items-center justify-center">
-        <div className="bg-white p-8 rounded-lg shadow-lg max-w-md w-full mx-4">
-          <div className="text-center mb-6">
-            <Lock className="w-16 h-16 mx-auto text-restaurant-brown mb-4" />
-            <h1 className="text-2xl font-bold text-restaurant-brown mb-2">
-              إدارة المنتجات
-            </h1>
-            <p className="text-gray-600">
-              يرجى إدخال كلمة المرور للوصول إلى لوحة الإدارة
-            </p>
-          </div>
-          
-          <form onSubmit={handlePasswordSubmit} className="space-y-4">
-            <div>
-              <Input
-                type="password"
-                placeholder="كلمة المرور"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="text-center"
-                required
-              />
-            </div>
-            <Button type="submit" className="w-full restaurant-gradient text-white">
-              دخول
-            </Button>
-          </form>
-        </div>
-      </div>
-    );
-  }
-
   // تحميل المنتجات عند تحميل الصفحة أو عند تغيير حالة التصفية
   useEffect(() => {
     if (isAuthenticated && products.length === 0) {
@@ -117,6 +53,35 @@ const ManageProducts = () => {
     setFilteredProducts(filtered);
     console.log('Final filtered products:', filtered);
   }, [products, selectedCategory, searchTerm]);
+
+  const loadProducts = () => {
+    console.log('Loading products...');
+    const allProducts = ProductService.getProducts();
+    console.log('Loaded products:', allProducts);
+    setProducts(allProducts);
+    setFilteredProducts(allProducts);
+  };
+
+  const handlePasswordSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (password === ADMIN_PASSWORD) {
+      setIsAuthenticated(true);
+      // تحميل المنتجات فور تسجيل الدخول بنجاح
+      setTimeout(() => {
+        loadProducts();
+      }, 100);
+      toast({
+        title: "تم تسجيل الدخول بنجاح",
+        description: "مرحباً بك في لوحة إدارة المنتجات",
+      });
+    } else {
+      toast({
+        title: "كلمة مرور خاطئة",
+        description: "يرجى إدخال كلمة المرور الصحيحة",
+        variant: "destructive"
+      });
+    }
+  };
 
   const handleEditProduct = (product: Product) => {
     setEditingProduct(product);
@@ -157,6 +122,41 @@ const ManageProducts = () => {
       description: "تم تسجيل خروجك بنجاح",
     });
   };
+
+  // إذا لم يتم تسجيل الدخول، عرض شاشة كلمة المرور
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-restaurant-cream/30 flex items-center justify-center">
+        <div className="bg-white p-8 rounded-lg shadow-lg max-w-md w-full mx-4">
+          <div className="text-center mb-6">
+            <Lock className="w-16 h-16 mx-auto text-restaurant-brown mb-4" />
+            <h1 className="text-2xl font-bold text-restaurant-brown mb-2">
+              إدارة المنتجات
+            </h1>
+            <p className="text-gray-600">
+              يرجى إدخال كلمة المرور للوصول إلى لوحة الإدارة
+            </p>
+          </div>
+          
+          <form onSubmit={handlePasswordSubmit} className="space-y-4">
+            <div>
+              <Input
+                type="password"
+                placeholder="كلمة المرور"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="text-center"
+                required
+              />
+            </div>
+            <Button type="submit" className="w-full restaurant-gradient text-white">
+              دخول
+            </Button>
+          </form>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-restaurant-cream/30">
