@@ -22,7 +22,7 @@ const ManageProducts = () => {
   const [password, setPassword] = useState('');
   const { toast } = useToast();
 
-  const ADMIN_PASSWORD = 'ibrahimbashaa2024'; // كلمة المرور الثابتة
+  const ADMIN_PASSWORD = '123456789'; // كلمة المرور الثابتة
 
   // تحميل المنتجات عند تحميل الصفحة أو عند تغيير حالة التصفية
   useEffect(() => {
@@ -161,14 +161,14 @@ const ManageProducts = () => {
   return (
     <div className="min-h-screen bg-restaurant-cream/30">
       {/* Hero Section */}
-      <div className="restaurant-gradient text-white py-16">
-        <div className="container mx-auto px-4 text-center">
-          <div className="flex justify-between items-center mb-4">
-            <h1 className="font-arabic text-5xl font-bold">إدارة منتجات ibrahimbashaa</h1>
+      {/* <div className="restaurant-gradient text-white py-16 bg-[url('/images/pexels-nano-erdozain-120534369-27643000.jpg')] ">
+        <div className="container mx-auto px-4 text-center  ">
+          <div className="flex justify-between  items-center mb-4">
+            <h1 className="font-arabic text-5xl font-bold">إدارة منتجات أبراهيم باشاٍ</h1>
             <Button
               onClick={handleLogout}
               variant="outline"
-              className="text-white border-white hover:bg-white hover:text-restaurant-brown"
+                className={`text-black hover:text-[#ffffff] hover:bg-[#ed7a00] `}
             >
               تسجيل الخروج
             </Button>
@@ -177,7 +177,32 @@ const ManageProducts = () => {
             تحكم في منتجات المطعم - إضافة وتعديل وحذف
           </p>
         </div>
-      </div>
+      </div> */}
+      <div className="relative h-screen bg-cover bg-center text-white bg-[url('/images/pexels-nano-erdozain-120534369-27643000.jpg')]">
+  {/* طبقة شفافة لتغميق الخلفية */}
+  <div className="absolute inset-0 bg-black bg-opacity-50"></div>
+
+  {/* المحتوى */}
+  <div className="relative z-10 container mx-auto px-4 h-full flex flex-col justify-center">
+    <div className="flex justify-between items-center mb-6">
+      <h1 className="font-arabic text-4xl md:text-5xl font-bold">
+        إدارة منتجات أبراهيم باشاٍ
+      </h1>
+      <Button
+        onClick={handleLogout}
+        variant="outline"
+        className="text-black hover:text-white hover:bg-[#ed7a00]"
+      >
+        تسجيل الخروج
+      </Button>
+    </div>
+
+    <p className="text-lg md:text-xl opacity-90 text-center">
+      تحكم في منتجات المطعم - إضافة وتعديل وحذف
+    </p>
+  </div>
+</div>
+
 
       <div className="container mx-auto px-4 py-8">
         {/* Add Product Button */}

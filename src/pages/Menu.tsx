@@ -1,17 +1,16 @@
-
-import { useState, useEffect } from 'react';
-import { Product } from '@/types/restaurant';
-import { ProductService } from '@/services/productService';
-import ProductCard from '@/components/ProductCard';
-import CategoryFilter from '@/components/CategoryFilter';
-import { Search } from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import { useState, useEffect } from "react";
+import { Product } from "@/types/restaurant";
+import { ProductService } from "@/services/productService";
+import ProductCard from "@/components/ProductCard";
+import CategoryFilter from "@/components/CategoryFilter";
+import { Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
 
 const Menu = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     const loadProducts = () => {
@@ -28,14 +27,17 @@ const Menu = () => {
 
     // Filter by category
     if (selectedCategory) {
-      filtered = filtered.filter(product => product.category === selectedCategory);
+      filtered = filtered.filter(
+        (product) => product.category === selectedCategory
+      );
     }
 
     // Filter by search term
     if (searchTerm) {
-      filtered = filtered.filter(product =>
-        product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        product.description.toLowerCase().includes(searchTerm.toLowerCase())
+      filtered = filtered.filter(
+        (product) =>
+          product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          product.description.toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
 
@@ -45,12 +47,16 @@ const Menu = () => {
   return (
     <div className="min-h-screen bg-restaurant-cream/30">
       {/* Hero Section */}
-      <div className="restaurant-gradient text-white py-16">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="font-arabic text-5xl font-bold mb-4">منيو مطعم الذواقة</h1>
-          <p className="text-xl opacity-90">
-            اكتشف مجموعتنا المتنوعة من الأطباق الشهية والمشروبات المنعشة
-          </p>
+      <div className="bg-[url('/images/pexels-nano-erdozain-120534369-27643000.jpg')] bg-cover bg-center text-white h-screen flex justify-center items-center">
+        <div className="container mx-auto px-4 text-center h-screen  bg-[rgba(0,0,0,.3)] flex justify-center items-center ">
+          <div>
+            <h1 className="font-arabic text-5xl font-bold mb-4">
+              منيو مطعم أبراهيم باشا
+            </h1>
+            <p className="text-xl opacity-90">
+              اكتشف مجموعتنا المتنوعة من الأطباق الشهية والمشروبات المنعشة
+            </p>
+          </div>
         </div>
       </div>
 
@@ -91,8 +97,8 @@ const Menu = () => {
               </h3>
               <p className="text-gray-600">
                 {selectedCategory || searchTerm
-                  ? 'لم نجد أي منتجات تطابق البحث الحالي'
-                  : 'لا توجد منتجات متاحة حالياً'}
+                  ? "لم نجد أي منتجات تطابق البحث الحالي"
+                  : "لا توجد منتجات متاحة حالياً"}
               </p>
             </div>
           </div>

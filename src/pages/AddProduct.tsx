@@ -247,7 +247,7 @@ const AddProduct = ({ editProduct, onProductSaved }: AddProductProps) => {
                 {/* Price */}
                 <div className="space-y-2">
                   <Label htmlFor="price" className="text-lg font-semibold text-restaurant-brown">
-                    السعر (بالجنيه المصري) *
+                    السعر ( بالريال السعودى) *
                   </Label>
                   <Input
                     id="price"
